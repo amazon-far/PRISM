@@ -507,7 +507,12 @@ def compute_turn_then_forward_commands(
             window_end = min(carry_start + requested_steps, latest_end)
         else:
             previous_boundary = carry_start + vertices[vertex_offset - 1]
-            earliest_start = previous_boundary + minimum_forward_steps_between_turns
+            # The initial alignment sits at the start of the first leg, so the
+            # first corner must clear that yaw window as well as the vertex.
+            previous_turn_end = max(
+                [previous_boundary] + [record["window_end"] for record in turn_records]
+            )
+            earliest_start = previous_turn_end + minimum_forward_steps_between_turns
             window_end = frame
             window_start = max(earliest_start, frame - requested_steps)
         if window_end <= window_start:
